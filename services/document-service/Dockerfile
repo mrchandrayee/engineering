@@ -10,4 +10,4 @@ RUN mkdir -p /var/lib/engineering-documents && chown -R 10001:10001 /var/lib/eng
 VOLUME ["/var/lib/engineering-documents"]
 EXPOSE 8000
 USER 10001
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn","app.main:app","--host","0.0.0.0","--port","8000"]

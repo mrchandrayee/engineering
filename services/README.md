@@ -1,22 +1,10 @@
-# Deployable services
+# Independently deployable services
 
-The initial service slice contains independently runnable FastAPI applications:
-- `engineering-catalogue-service` — tool catalogue/read API.
-- `calculation-service` — existing MVP calculator algorithms exposed through a service boundary.
-- `document-service` — isolated upload/download bootstrap.
+Initial runnable processes: `engineering-catalogue-service`, `calculation-service`, and `document-service`. Each has its own requirements and Dockerfile. Shared code is limited to technical HTTP health/request-ID middleware; no domain models or shared DB entities belong there.
 
-Each service has its own dependency manifest, Dockerfile, HTTP process and health endpoints. The shared `engineering_service` package is limited to technical request/health plumbing; it must not contain domain models or shared database entities.
-
-## Run locally
-From repository root, use:
-```bash
-docker compose -f platform/docker-compose.yml up --build
-```
-
-Service OpenAPI pages:
+Run from repository root: `docker compose -f platform/docker-compose.yml up --build`.
 - Catalogue: http://localhost:8101/docs
 - Calculation: http://localhost:8102/docs
 - Document: http://localhost:8103/docs
 
-## Current boundaries
-These are real service processes, but not yet enterprise production services. Identity, authorization, tenant isolation, persistent document metadata, PostgreSQL migrations, private object storage, event publishing, rate limits and service-to-service authentication are follow-up implementation gates. Do not expose the document service publicly or store confidential customer documents until those gates are complete.
+These are bootstrap deployments, not production-ready. Identity, authorization, tenant isolation, PostgreSQL migrations, durable metadata, malware scanning, private object storage, signed URLs, observability and service-to-service security are not complete. Do not expose the document service publicly or upload confidential files.

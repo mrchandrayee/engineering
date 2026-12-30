@@ -1,46 +1,26 @@
 apiVersion: apps/v1
 kind: Deployment
-metadata:
-  name: calculation
-  namespace: engineering-cloud
+metadata: {name: calculation, namespace: engineering-cloud}
 spec:
   replicas: 1
-  selector:
-    matchLabels:
-      app: calculation
+  selector: {matchLabels: {app: calculation}}
   template:
-    metadata:
-      labels:
-        app: calculation
+    metadata: {labels: {app: calculation}}
     spec:
       containers:
         - name: app
           image: engineering-cloud/calculation-service:dev
-          ports:
-            - name: http
-              containerPort: 8000
-          readinessProbe:
-            httpGet: {path: /health/ready, port: http}
-          livenessProbe:
-            httpGet: {path: /health/live, port: http}
+          ports: [{name: http, containerPort: 8000}]
+          readinessProbe: {httpGet: {path: /health/ready, port: http}}
+          livenessProbe: {httpGet: {path: /health/live, port: http}}
           resources:
             requests: {cpu: 100m, memory: 128Mi}
             limits: {cpu: "1", memory: 1Gi}
-          securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            runAsNonRoot: true
-            runAsUser: 10001
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, runAsNonRoot: true, runAsUser: 10001}
 ---
 apiVersion: v1
 kind: Service
-metadata:
-  name: calculation
-  namespace: engineering-cloud
+metadata: {name: calculation, namespace: engineering-cloud}
 spec:
-  selector:
-    app: calculation
-  ports:
-    - name: http
-      port: 80
-      targetPort: http
+  selector: {app: calculation}
+  ports: [{name: http, port: 80, targetPort: http}]

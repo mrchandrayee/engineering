@@ -3,34 +3,23 @@ services:
     build:
       context: ..
       dockerfile: services/engineering-catalogue-service/Dockerfile
-    ports:
-      - "8101:8000"
-    environment:
-      APP_ENV: local
+    ports: ["8101:8000"]
+    environment: {APP_ENV: local}
     restart: unless-stopped
-
   calculation:
     build:
       context: ..
       dockerfile: services/calculation-service/Dockerfile
-    ports:
-      - "8102:8000"
-    environment:
-      APP_ENV: local
+    ports: ["8102:8000"]
+    environment: {APP_ENV: local}
     restart: unless-stopped
-
   document:
     build:
       context: ..
       dockerfile: services/document-service/Dockerfile
-    ports:
-      - "8103:8000"
-    environment:
-      APP_ENV: local
-      MAX_UPLOAD_MB: "20"
-    volumes:
-      - document-data:/var/lib/engineering-documents
+    ports: ["8103:8000"]
+    environment: {APP_ENV: local, MAX_UPLOAD_MB: "20"}
+    volumes: [document-data:/var/lib/engineering-documents]
     restart: unless-stopped
-
 volumes:
   document-data:
