@@ -319,6 +319,19 @@ Separate accounts/projects and secrets for dev, staging and production. Use Terr
 
 Each new service is activated only when its user journey, data model, API/event contracts, authorization, tests, observability and deployment are ready.
 
+## 12A. Runtime foundation implemented
+
+The branch `chore/microservices-runtime-foundation` adds the first runnable service slice:
+- `services/engineering-catalogue-service` — catalogue read endpoints.
+- `services/calculation-service` — the three existing MVP calculation algorithms exposed independently, retaining their stated assumptions.
+- `services/document-service` — isolated file upload/download bootstrap using a local persistent volume for development only.
+- `services/shared/engineering_service` — technical health and request-ID middleware only; no shared domain entities.
+- `platform/docker-compose.yml` — local service runtime.
+- `platform/kubernetes/base` — namespace, deployments, services, probes and a document PVC.
+- `.github/workflows/services-ci.yml` — per-service Python compilation and container build.
+
+These services are not yet connected to the legacy frontend or public gateway. The document bootstrap has no durable metadata database, authentication, tenant authorization, malware scanning or private object storage. Kubernetes manifests are templates and have not been applied to a cluster. See [Implementation Status](IMPLEMENTATION_STATUS.md).
+
 ## 12. Migration from current MVP
 
 - Preserve the existing Next.js URLs and API response behavior through an API gateway/BFF compatibility layer.
