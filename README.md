@@ -52,6 +52,11 @@ MAX_UPLOAD_MB=20
 CORS_ORIGINS=http://localhost:3000
 ```
 
+## Product and architecture blueprint
+- [Complete product blueprint — Engineering SaaS + Growth-as-a-Service](docs/COMPLETE_PRODUCT_BLUEPRINT.md)
+- [SaaS architecture foundation](docs/SAAS_ARCHITECTURE.md)
+- [Production implementation backlog](docs/IMPLEMENTATION_BACKLOG.md)
+
 ## Architecture documentation
 - [SaaS architecture foundation](docs/SAAS_ARCHITECTURE.md)
 - [Engineering module boundary](docs/modules/ENGINEERING.md)
