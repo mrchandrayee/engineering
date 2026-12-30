@@ -54,6 +54,7 @@ CORS_ORIGINS=http://localhost:3000
 
 ## Product and architecture blueprint
 - [Complete product blueprint — Engineering SaaS + Growth-as-a-Service](docs/COMPLETE_PRODUCT_BLUEPRINT.md)
+- [Enterprise microservices & infrastructure blueprint](docs/MICROSERVICES_PLATFORM_ARCHITECTURE.md)
 - [SaaS architecture foundation](docs/SAAS_ARCHITECTURE.md)
 - [Production implementation backlog](docs/IMPLEMENTATION_BACKLOG.md)
 
