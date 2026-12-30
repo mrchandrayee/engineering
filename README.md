@@ -1,88 +1,72 @@
-# Engineering Cloud — Civil & Structural Engineering SaaS MVP
+# Engineering Cloud — Independent Engineering & Learning SaaS
 
-A self-owned engineering tools platform inspired by the product category and workflow patterns of cloud engineering software. This project does **not** use SkyCiv's API, SDK, credentials, solver, source code, or proprietary assets.
+Engineering Cloud is an independent platform for civil/structural engineering utilities and professional learning. It uses its own frontend, backend and calculation implementations; it does not depend on SkyCiv APIs, SDKs, solvers, credentials, source code or proprietary assets.
 
-## Included in this MVP
+## Current MVP
+- Next.js 15, React 19 and TypeScript frontend.
+- FastAPI backend and SQLAlchemy persistence (SQLite default for local MVP).
+- Linear interpolation, concrete volume estimation and a basic simply supported beam/full-span UDL calculation.
+- Engineering resource library with upload/list/download endpoints.
+- Calculation history and API health/catalogue endpoints.
 
-- Next.js 15 + React 19 + TypeScript frontend
-- FastAPI backend with SQLite persistence
-- Engineering dashboard and responsive product website
-- Three working calculation tools:
-  - Linear interpolation
-  - Concrete volume estimator
-  - Simply supported beam with uniformly distributed load (UDL)
-- Engineering library with upload/list/download endpoints
-- Calculation history endpoint
-- API health and calculator catalogue
-- No payment gateway or subscription billing integration
-- No third-party engineering solver / AI API integration
+The existing MVP is a demo foundation, not a production multi-tenant service. Login is not real authentication, tenant isolation and role enforcement are not implemented, and uploaded library resources are not protected by customer identity. Do not store customer-confidential files or use this build as a public production service until the security foundation is implemented.
 
-## Project structure
+## Planned product domains
+1. **Engineering workspace** — calculators, projects, calculation history, technical library and reports.
+2. **Learning** — tutorials, engineering courses, video lessons, student progress, personal trainers and training programs.
+3. **SaaS core** — users, tenants/workspaces, memberships, roles, permissions, audit events and feature entitlements.
 
-- `frontend/` — Next.js application
-- `backend/` — FastAPI application
-- `docs/` — architecture, formulas, deployment notes
+## Local development
 
-## Run locally
-
-### 1. Backend
-
+### Backend
 ```bash
 cd backend
 python -m venv .venv
-# macOS/Linux
 source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
+Windows PowerShell activation: `.venv\\Scripts\\Activate.ps1`.
 
 API docs: http://localhost:8000/docs
 
-### 2. Frontend
-
-In a second terminal:
-
+### Frontend
 ```bash
 cd frontend
 cp .env.example .env.local
 npm install
 npm run dev
 ```
+Open http://localhost:3000.
 
-Open http://localhost:3000
-
-## Environment
-
-Frontend `.env.local`:
-
+Frontend environment:
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-Backend `.env` (optional):
-
+Backend environment (optional):
 ```env
 DATABASE_URL=sqlite:///./engineering_cloud.db
 UPLOAD_DIR=./uploads
 MAX_UPLOAD_MB=20
+CORS_ORIGINS=http://localhost:3000
 ```
 
-## Important engineering limitations
+## Architecture documentation
+- [SaaS architecture foundation](docs/SAAS_ARCHITECTURE.md)
+- [Engineering module boundary](docs/modules/ENGINEERING.md)
+- [Learning module boundary](docs/modules/LEARNING.md)
+- [SaaS core module boundary](docs/modules/SAAS_CORE.md)
+- [Current architecture](docs/ARCHITECTURE.md)
+- [Product scope](docs/PRODUCT_SCOPE.md)
+- [Calculation assumptions](docs/CALCULATION_ASSUMPTIONS.md)
 
-The beam tool currently implements an educational/basic case only: a prismatic, simply supported beam under a full-span uniformly distributed load, using SI units and Euler–Bernoulli elastic beam theory. It does not cover point loads, multiple spans, load combinations, lateral-torsional buckling, shear deformation, code checks, or design certification.
-
-The concrete calculator is a quantity estimator, not structural concrete design. The interpolation tool performs linear interpolation only.
-
-All outputs are preliminary calculation assistance. A qualified engineer must independently verify inputs, assumptions, applicable codes, and results before professional use.
-
-## Production hardening before launch
-
-- Replace demo/local SQLite with managed PostgreSQL
-- Add verified user authentication, role-based access and audit logs
-- Add malware scanning and private object storage for uploaded files
-- Add rate limiting, request size limits, CORS allowlist and HTTPS
-- Add backups, monitoring, error reporting and CI/CD
-- Add engineering review and benchmark test cases for every calculator
-- Add licensed standards/documents only
-- Configure production secrets; never commit `.env` files
+## Delivery principles
+- Modular monolith first; do not prematurely split into microservices.
+- Preserve existing public routes and API contracts during refactoring.
+- Introduce PostgreSQL and Alembic migrations before production data.
+- Derive tenant context from authenticated membership; enforce tenant scope server-side.
+- Keep course/video content and uploaded files private unless explicitly published.
+- Prepare feature entitlements and usage metering before connecting payment processing.
+- Do not activate payments or subscription billing until separately implemented and approved.
+- Treat engineering outputs as calculation assistance, with documented assumptions and qualified engineering review.
