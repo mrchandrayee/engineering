@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: document
+  namespace: engineering-cloud
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: document
+  template:
+    metadata:
+      labels:
+        app: document
+    spec:
+      containers:
+        - name: app
+          image: engineering-cloud/document-service:dev
+          ports:
+            - name: http
+              containerPort: 8000
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+          livenessProbe:
+            httpGet: {path: /health/live, port: http}
+          volumeMounts:
+            - name: document-data
+              mountPath: /var/lib/engineering-documents
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 10001
+      volumes:
+        - name: document-data
+          persistentVolumeClaim:
+            claimName: document-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: document-data
+  namespace: engineering-cloud
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: document
+  namespace: engineering-cloud
+spec:
+  selector:
+    app: document
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
