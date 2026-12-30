@@ -1,22 +1,32 @@
 # Engineering Cloud — Independent Engineering & Learning SaaS
 
-Engineering Cloud is an independent platform for civil/structural engineering utilities and professional learning. It uses its own frontend, backend and calculation implementations; it does not depend on SkyCiv APIs, SDKs, solvers, credentials, source code or proprietary assets.
+Engineering Cloud is an independent platform for civil/structural engineering utilities, professional learning and Growth-as-a-Service workflows. It uses its own frontend, backend and calculation implementations; it does not depend on SkyCiv APIs, SDKs, solvers, credentials, source code or proprietary assets.
 
-## Current MVP
-- Next.js 15, React 19 and TypeScript frontend.
-- FastAPI backend and SQLAlchemy persistence (SQLite default for local MVP).
-- Linear interpolation, concrete volume estimation and a basic simply supported beam/full-span UDL calculation.
-- Engineering resource library with upload/list/download endpoints.
-- Calculation history and API health/catalogue endpoints.
+## Current MVP and migration state
+- Existing `frontend/`: Next.js 15, React 19 and TypeScript workspace UI.
+- Existing `backend/`: legacy FastAPI API, SQLAlchemy persistence and SQLite default for local MVP.
+- Existing capabilities: linear interpolation, concrete volume estimation, basic simply supported beam/full-span UDL calculation, calculation history and engineering resource library.
+- New runtime foundation: independent Engineering Catalogue, Calculation Execution and Document/Library FastAPI services under `services/`.
+- New local runtime: `platform/docker-compose.yml`.
+- New Kubernetes base: `platform/kubernetes/base/`.
+- New per-service CI: `.github/workflows/services-ci.yml`.
 
-The existing MVP is a demo foundation, not a production multi-tenant service. Login is not real authentication, tenant isolation and role enforcement are not implemented, and uploaded library resources are not protected by customer identity. Do not store customer-confidential files or use this build as a public production service until the security foundation is implemented.
+The legacy backend and frontend remain the current integrated application path. New services are not yet wired behind a gateway/BFF; preserve existing UI and API contracts while migrating one capability at a time.
 
-## Planned product domains
-1. **Engineering workspace** — calculators, projects, calculation history, technical library and reports.
-2. **Learning** — tutorials, engineering courses, video lessons, student progress, personal trainers and training programs.
-3. **SaaS core** — users, tenants/workspaces, memberships, roles, permissions, audit events and feature entitlements.
+## Run the new services locally
+Requires Docker Engine and Docker Compose v2. From the repository root:
 
-## Local development
+```bash
+docker compose -f platform/docker-compose.yml up --build
+```
+
+- Catalogue OpenAPI: http://localhost:8101/docs
+- Calculation OpenAPI: http://localhost:8102/docs
+- Document OpenAPI: http://localhost:8103/docs
+
+Health endpoints on each service: `/health`, `/health/live`, `/health/ready`.
+
+## Legacy application local development
 
 ### Backend
 ```bash
@@ -26,9 +36,6 @@ source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
-Windows PowerShell activation: `.venv\\Scripts\\Activate.ps1`.
-
-API docs: http://localhost:8000/docs
 
 ### Frontend
 ```bash
@@ -37,42 +44,32 @@ cp .env.example .env.local
 npm install
 npm run dev
 ```
-Open http://localhost:3000.
 
-Frontend environment:
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8000
-```
+Set `NEXT_PUBLIC_API_URL=http://localhost:8000` in `frontend/.env.local`.
 
-Backend environment (optional):
-```env
-DATABASE_URL=sqlite:///./engineering_cloud.db
-UPLOAD_DIR=./uploads
-MAX_UPLOAD_MB=20
-CORS_ORIGINS=http://localhost:3000
-```
+## Repository map
+- `frontend/`, `backend/`: preserved legacy MVP, compatibility path.
+- `services/`: independently deployable business services and limited shared technical plumbing.
+- `contracts/`: API and event contract conventions.
+- `platform/`: local Compose and Kubernetes deployment foundation.
+- `tests/`: contract and integration test locations.
+- `docs/`: product, architecture and delivery documentation.
 
-## Product and architecture blueprint
-- [Complete product blueprint — Engineering SaaS + Growth-as-a-Service](docs/COMPLETE_PRODUCT_BLUEPRINT.md)
-- [Enterprise microservices & infrastructure blueprint](docs/MICROSERVICES_PLATFORM_ARCHITECTURE.md)
+## Production-readiness boundary
+The initial service containers are executable foundations, not production-ready customer services. Identity/authentication, authorization, tenant isolation, PostgreSQL/Alembic migrations, persistent document metadata, malware scanning, private object storage and signed downloads, gateway/BFF routing, event broker/outbox, centralized observability, secrets and backup/DR are not complete. Do not expose these bootstrap services publicly or store confidential customer files until the relevant security and persistence controls are implemented and tested.
+
+Payment processing is intentionally not enabled. Entitlements and usage metering should precede any separately approved billing milestone.
+
+## Product and architecture
+- [Complete product blueprint](docs/COMPLETE_PRODUCT_BLUEPRINT.md)
+- [Microservices and infrastructure architecture](docs/MICROSERVICES_PLATFORM_ARCHITECTURE.md)
 - [SaaS architecture foundation](docs/SAAS_ARCHITECTURE.md)
-- [Production implementation backlog](docs/IMPLEMENTATION_BACKLOG.md)
-
-## Architecture documentation
-- [SaaS architecture foundation](docs/SAAS_ARCHITECTURE.md)
-- [Engineering module boundary](docs/modules/ENGINEERING.md)
-- [Learning module boundary](docs/modules/LEARNING.md)
-- [SaaS core module boundary](docs/modules/SAAS_CORE.md)
-- [Current architecture](docs/ARCHITECTURE.md)
-- [Product scope](docs/PRODUCT_SCOPE.md)
-- [Calculation assumptions](docs/CALCULATION_ASSUMPTIONS.md)
+- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+- [Implementation backlog](docs/IMPLEMENTATION_BACKLOG.md)
 
 ## Delivery principles
-- Modular monolith first; do not prematurely split into microservices.
-- Preserve existing public routes and API contracts during refactoring.
-- Introduce PostgreSQL and Alembic migrations before production data.
-- Derive tenant context from authenticated membership; enforce tenant scope server-side.
-- Keep course/video content and uploaded files private unless explicitly published.
-- Prepare feature entitlements and usage metering before connecting payment processing.
-- Do not activate payments or subscription billing until separately implemented and approved.
-- Treat engineering outputs as calculation assistance, with documented assumptions and qualified engineering review.
+- Domain-oriented microservices are the target; activate only services with a real vertical slice.
+- Every service owns its data and deployment lifecycle; no cross-service table writes.
+- Preserve legacy API routes until automated compatibility tests pass.
+- Do not claim tenant isolation, authentication or production readiness until implemented and tested.
+- Treat engineering outputs as calculation assistance with documented assumptions and qualified engineering review.
